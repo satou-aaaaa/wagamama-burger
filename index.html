@@ -32,7 +32,7 @@ h1{font-size:20px;margin:0}
 .icon{font:inherit;font-size:18px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:4px 10px;cursor:pointer}
 /* タイトル */
 .hero{text-align:center;padding:18px 0 6px}
-.hero .big{font-size:clamp(22px,7vw,30px);font-weight:800;letter-spacing:.04em;margin:8px 0 4px}
+.hero .big{font-size:clamp(22px,7vw,30px);font-weight:800;letter-spacing:.04em;margin:8px 0 4px;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 .hero p{margin:0;color:var(--sub);font-size:14px}
 .demo{display:flex;flex-direction:column-reverse;align-items:center;margin:14px auto 0;width:160px}
 .demo .ly{animation:none;cursor:default}
@@ -98,7 +98,7 @@ ul.conds li.focus::before{content:"👀";flex:none}
 .face{font-size:38px;line-height:1;transition:transform .3s}
 .lv{font-size:12px;color:var(--sub)}.say{font-size:15px;font-weight:700}
 ul.conds{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
-ul.conds li{font-size:15px;padding:5px 8px;border-radius:10px;background:var(--bg);display:flex;gap:6px;align-items:center}
+ul.conds li{font-size:15px;padding:5px 8px;border-radius:10px;background:var(--bg);display:flex;gap:6px;align-items:center;scroll-margin:4px 0}
 ul.conds li b{width:1.2em;text-align:center;flex:none}
 ul.conds li.ng{box-shadow:inset 4px 0 0 var(--ng)}ul.conds li.ok{box-shadow:inset 4px 0 0 var(--ok)}
 ul.conds li.ok{color:var(--ok)} ul.conds li.ng{color:var(--ng);font-weight:700;animation:shake .4s}
@@ -1444,7 +1444,7 @@ footer [data-kiroku-open]{min-height:44px;min-width:44px;display:inline-flex;ali
   <header><h1>🍔 わがままバーガー</h1><button class="icon" id="sound1" aria-label="音">🔊</button></header>
   <div class="hero">
     <div class="demo" aria-hidden="true"><span class="ly t-bun-b"></span><span class="ly t-patty"></span><span class="ly t-cheese"></span><span class="ly t-lettuce"></span><span class="ly t-tomato"></span><span class="ly t-bun-t"></span></div>
-    <div class="big" data-a11y-say>わがまま、ぜんぶ聞きます。</div>
+    <div class="big" data-a11y-say>わがまま、<wbr>ぜんぶ聞きます。</div>
     <p data-a11y-say>注文の条件を全部守る順に、具材を積もう</p>
   </div>
   <button class="daily" id="dailyBtn"><span class="em" id="dailyFace">🍔</span><span><b>きょうのわがまま</b><small id="dailySub">毎日1問、みんな同じ注文</small></span><span class="go">▶</span></button>

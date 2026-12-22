@@ -538,6 +538,18 @@ try {
   check("毎日1問を450日続けると、連続日数が450日になる", longRun.n === 450 && longRun.max >= 450, JSON.stringify(longRun));
   await pq.close();
   check("出題リンク・記録・遊ぶ画面の確かめでページのエラーが無い", errors.length === 0, errors.join(" / "));
+  // ホームの見出し「わがまま、ぜんぶ聞きます。」が、幅320〜430pxのどれでも「す。」だけの行を作らない（2026-12-22：幅390pxで「聞きま／す。」と落ちていた。「、」のあとで折り返す）
+  {
+    const bad = [];
+    for (const w of [320, 360, 375, 390, 414, 430]) {
+      const pw = await browser.newPage({ viewport: { width: w, height: 800 } });
+      await pw.goto(url); await pw.evaluate(() => { localStorage.clear(); localStorage.setItem("wagamamaBurger1", JSON.stringify({ best: [], guided: true })); }); await pw.reload();
+      const lines = await pw.evaluate(() => { const e = document.querySelector(".hero .big"), o = {}; if (!e) return null; const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let t; (t = tw.nextNode());) for (let i = 0; i < t.length; i++) { const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1); const q = r.getClientRects()[0]; if (q) (o[Math.round(q.top)] = o[Math.round(q.top)] || []).push(t.data[i]); } return Object.values(o).map((a) => a.join("")); });
+      if (!lines || lines.some((l) => l.length < 3)) bad.push(w + ":" + JSON.stringify(lines));
+      await pw.close();
+    }
+    check("ホームの見出しが、どのスマホ幅でも1〜2字だけの行を作らない", bad.length === 0, bad.join(" | "));
+  }
   // 10. やりこみ（2026-11-04）：2段のヒント・できあがりのひとこと・実績の画面と進み具合・ひと月のカレンダー・あとから遊ぶ日
   {
     const pz = await browser.newPage({ viewport: { width: 320, height: 700 } });
