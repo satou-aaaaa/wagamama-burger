@@ -123,6 +123,10 @@ const png = existsSync(path.join(root, "ogp.png")) ? readFileSync(path.join(root
 check("ogp.png が 1200×630 で 1MB 未満", png && png.readUInt32BE(16) === 1200 && png.readUInt32BE(20) === 630 && png.length < 1e6, png ? `${png.readUInt32BE(16)}x${png.readUInt32BE(20)} ${png.length}B` : "無い");
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+// 0時をまたぐ実行でも、検査の「今日」とページの「今日」がずれないよう、どの context も始めに決めた今日の昼で時計を止める（shared-workflows incidents/2026-12-01-qa-midnight-crossing.md）
+const PIN_DAY = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const unpinnedBrowser = Object.create(browser);
+{ const nc = browser.newContext.bind(browser); unpinnedBrowser.newContext = nc; browser.newContext = async (o) => { const c = await nc(o); await c.clock.setFixedTime(new Date(PIN_DAY + "T03:00:00Z")); return c; }; }
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
   const errors = [];
@@ -940,7 +944,7 @@ try {
   check("QA の実行が途中で止まった", false, String(e.message || e).split("\n")[0]);
 } finally {
   try { // 引き継ぎコード（別の端末へ記録を移す。shared-workflows template/qa/transfer-check.mjs）
-    await checkTransfer({ browser, url, game: "wagamama-burger", sample: { "wagamamaBurger1": JSON.stringify({ best: [3, 2], guided: true, log: { 10: 3 }, past: {}, badges: ["first"] }) }, check });
+    await checkTransfer({ browser: unpinnedBrowser, url, game: "wagamama-burger", sample: { "wagamamaBurger1": JSON.stringify({ best: [3, 2], guided: true, log: { 10: 3 }, past: {}, badges: ["first"] }) }, check });
   } catch (e) { check("引き継ぎコード", false, e.message.split("\n")[0]); }
   await browser.close();
 }
